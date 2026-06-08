@@ -1,8 +1,8 @@
-# CS2031 DBP — Backend Semana 11
+# CS2031 DBP — Backend Semana 12
 
-API REST de referencia para el laboratorio de la semana 11 del curso **Desarrollo Basado en Plataformas (CS2031)** — UTEC, ciclo 2026-1.
+API REST de referencia para el laboratorio de la semana 12 del curso **Desarrollo Basado en Plataformas (CS2031)** — UTEC, ciclo 2026-1.
 
-Este backend **ya está completamente implementado**. El objetivo del lab es conectarlo con un frontend React; los estudiantes no necesitan modificar este proyecto.
+Este backend **ya está completamente implementado**. El objetivo del lab es conectarlo con una aplicación móvil React Native + Expo; los estudiantes no necesitan modificar este proyecto.
 
 ---
 
@@ -28,11 +28,30 @@ Este backend **ya está completamente implementado**. El objetivo del lab es con
 
 ## Cómo ejecutar
 
+### 1. Clona el repositorio
+
+```bash
+git clone https://github.com/CS2031-DBP/cs2031-2026-1-week12-backend.git
+cd cs2031-2026-1-week12-backend
+```
+
+### 2. Inicia el servidor
+
 ```bash
 ./mvnw spring-boot:run
 ```
 
 El servidor queda disponible en `http://localhost:8080`.
+
+### 3. Verifica que funciona
+
+Abre en tu navegador o con `curl`:
+
+```bash
+curl http://localhost:8080/student
+```
+
+Deberías recibir un JSON con la lista de estudiantes semilla.
 
 La consola H2 (para inspeccionar la base de datos en el navegador) está en:
 `http://localhost:8080/h2-console`
@@ -187,9 +206,29 @@ Al arrancar, `DataInitializer` inserta automáticamente los siguientes registros
 
 ## CORS
 
-El backend acepta peticiones desde **cualquier origen** (`*`) con los métodos `GET`, `POST`, `PUT`, `DELETE` y `OPTIONS`. Esto permite conectarlo directamente desde el frontend React corriendo en `http://localhost:5173` sin configuración adicional.
+El backend acepta peticiones desde **cualquier origen** (`*`) con los métodos `GET`, `POST`, `PUT`, `DELETE` y `OPTIONS`. Esto permite conectarlo desde aplicaciones móviles (React Native / Expo) sin configuración adicional.
 
 > **Nota:** El campo `password` se incluye en las respuestas JSON. Esto es intencional para simplificar el lab; en una aplicación real se ocultaría con `@JsonIgnore`.
+
+---
+
+## Uso desde React Native / Expo
+
+### URLs según el entorno
+
+- **Emulador Android (Android Studio/Genymotion):** `http://10.0.2.2:8080`
+  - `10.0.2.2` es el alias que el emulador usa para conectar a `localhost` en tu máquina host
+- **Emulador iOS (Xcode):** `http://localhost:8080` (funciona directamente)
+- **Dispositivo real (Expo Go):** `http://192.168.X.X:8080` (reemplaza con tu IP local)
+  - Obtén tu IP con `ipconfig` (Windows) o `ifconfig` (Mac/Linux)
+
+En tu código de React Native:
+
+```ts
+// src/services/api.ts
+const API_URL = 'http://10.0.2.2:8080'; // ajusta según tu entorno
+const api = axios.create({ baseURL: API_URL });
+```
 
 ---
 
@@ -198,7 +237,31 @@ El backend acepta peticiones desde **cualquier origen** (`*`) con los métodos `
 Este repositorio es la **implementación de referencia** del backend. Los estudiantes:
 
 1. Clonan este repositorio y lo ejecutan con `./mvnw spring-boot:run`.
-2. Verifican que los datos semilla están disponibles (por ejemplo, `GET http://localhost:8080/student`).
-3. Implementan el **frontend React** en el repositorio separado del lab, conectándolo a esta API.
+2. Verifican que los datos semilla están disponibles: `GET http://localhost:8080/student`.
+3. Implementan la **aplicación móvil React Native + Expo** en el repositorio [cs2031-2026-1-week12-lab](https://github.com/CS2031-DBP/cs2031-2026-1-week12-lab), conectándola a esta API.
 
-No es necesario modificar ningún archivo de este proyecto.
+**No es necesario modificar ningún archivo de este proyecto.**
+
+---
+
+## Desarrollo local con hot reload
+
+Si necesitas cambiar el backend durante el lab:
+
+1. Edita los archivos en `src/main/java`
+2. El servidor se reinicia automáticamente gracias a Spring Boot DevTools
+3. Vuelve a hacer la petición en tu app móvil
+
+Los datos (en-memory) se pierden al reiniciar, pero se regeneran automáticamente desde `DataInitializer.java`.
+
+---
+
+## Inspeccionar la base de datos
+
+Abre `http://localhost:8080/h2-console` en tu navegador:
+
+- **JDBC URL:** `jdbc:h2:mem:labdb`
+- **User:** `sa`
+- **Password:** *(vacío)*
+
+Desde aquí puedes ejecutar SQL queries para inspeccionar las tablas y datos.
